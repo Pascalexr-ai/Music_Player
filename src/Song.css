@@ -1,0 +1,319 @@
+/* ---------- BASE ---------- */
+
+/* ---------- FULLSCREEN RESET (paste this at the top of Song.css) ---------- */
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #000;           /* fallback background */
+  overflow-x: hidden;               /* prevent horizontal scrollbars */
+}
+
+/* disable overscroll bounce showing background on mobile */
+html, body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- FORCE SONG PLAYER FULLSCREEN ---------- */
+.song-player {
+  position: fixed;     /* sticks to viewport no matter parent */
+  inset: 0;            /* top:0; right:0; bottom:0; left:0; */
+  width: 100%;
+  height: 100dvh;      /* prefer dynamic viewport height on mobile */
+  min-height: 100vh;   /* fallback */
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  /* controls remain at bottom */
+  
+  background: linear-gradient(180deg, #000 40%, #2a0000 100%);
+  color: #fff;
+  overflow: hidden;    /* hide any internal overflow to avoid white gaps */
+  z-index: 9999;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Ensure artwork fills the whole viewport */
+.artwork-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+}
+.artwork-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Keep visible UI layers above artwork */
+.lyrics-box, .controls, .progress-bar, .time {
+  position: relative;
+  z-index: 2;
+}
+
+/* hide scrollbars but keep scrolling */
+.lyrics-box {
+  overflow-y: auto;
+  -ms-overflow-style: none;  /* IE */
+  scrollbar-width: none;     /* Firefox */
+}
+.lyrics-box::-webkit-scrollbar { display: none; }
+.song-player {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  overflow: hidden;
+  color: #fff;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(to bottom, #000 40%, #2a0000 100%); /* black -> deep red */
+}
+
+/* ---------- ARTWORK (FULLSCREEN) ---------- */
+.artwork {
+  position: relative;
+  height: 100vh;            /* full viewport height like TikTok */
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;        /* cover the whole frame */
+  transform: scale(1.03);   /* slight zoom for cinematic feel */
+  filter: brightness(0.34) saturate(0.7) contrast(0.95);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* subtle red/black vignette overlay */
+.artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+              rgba(0,0,0,0.62) 0%,
+              rgba(255,0,0,0.12) 50%,
+              rgba(0,0,0,0.84) 100%);
+}
+
+/* small title pill (top-left) */
+.song-player h2 {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 6;
+  margin: 0;
+  padding: 6px 10px;
+  background: rgba(0,0,0,0.35);
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- OPTIONAL: overlayed current lyric on artwork ----------
+   (Only takes effect if you add the small JSX snippet below into the artwork div.)
+---------------------------------------------------------------------*/
+.artwork-lyric {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 48%;
+  max-width: 92%;
+  text-align: center;
+  font-size: clamp(18px, 3.8vw, 34px); /* responsive big center text */
+  font-weight: 800;
+  color: #ffffff;
+  padding: 0 14px;
+  line-height: 1.08;
+  text-shadow:
+    0 10px 30px rgba(0,0,0,0.75),
+    0 0 16px rgba(255,0,0,0.18);
+  pointer-events: none;
+}
+
+/* small previous / next lines (if you want them) */
+.artwork .overlay-subline {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 92%;
+  text-align: center;
+  color: rgba(255,255,255,0.55);
+  font-weight: 600;
+  font-size: clamp(12px, 2.3vw, 16px);
+  text-shadow: 0 4px 10px rgba(0,0,0,0.6);
+}
+.artwork .overlay-subline.prev { bottom: 56%; }
+.artwork .overlay-subline.next { bottom: 42%; }
+
+/* ---------- WATERMARK (optional, set via data attr) ---------- */
+/* If you want a watermark like TikTok, set a data attribute on the .song-player:
+   e.g. <div className="song-player" data-watermark="@yourhandle"> and this will show it.
+*/
+.song-player::before {
+  content: attr(data-watermark);
+  position: absolute;
+  z-index: 7;
+  left: 12px;
+  bottom: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  color: rgba(255,255,255,0.92);
+  background: rgba(0,0,0,0.28);
+  padding: 6px 8px;
+  border-radius: 8px;
+  pointer-events: none;
+  display: inline-block;
+}
+
+/* ---------- CONTROLS & PROGRESS (OVERLAY) ---------- */
+.controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.controls button {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 20px;
+  height: 56px;
+  width: 56px;
+  border-radius: 50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor: pointer;
+  transition: transform .14s, background .14s, box-shadow .14s;
+}
+.controls button:hover {
+  transform: scale(1.08);
+  background: rgba(255,255,255,0.12);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+
+/* progress bar sits just above the controls */
+.progress-bar {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  width: calc(100% - 36px);
+  max-width: 720px;
+  height: 6px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  appearance: none;
+}
+
+/* thumb styling */
+.progress-bar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: #ff1a1a;
+  border: 2px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 26, 26, 0.28);
+}
+.progress-bar::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: #ff1a1a;
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+
+/* time display (overlayed) */
+.time {
+  position: absolute;
+  bottom: 124px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  width: calc(100% - 36px);
+  max-width: 720px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  pointer-events: none;
+  padding: 0 6px;
+}
+
+/* ---------- LYRICS BOX (when lyrics view is ON) ---------- */
+/* show only a few lines, keep scroll hidden */
+.lyrics-box {
+  width: 100%;
+  max-width: 600px;
+  height: 38vh; /* roughly 4 lines visible depending on font-size */
+  overflow-y: auto;
+  text-align: center;
+  padding: 20px 18px;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  z-index: 3;
+}
+
+/* hide scrollbars but allow scrolling */
+.lyrics-box::-webkit-scrollbar { display: none; }
+.lyrics-box { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* active / faded states kept tasteful */
+.active-lyric {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 10px 0;
+  text-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 8px rgba(255,0,0,0.12);
+}
+.faded-lyric {
+  color: rgba(255,255,255,0.36);
+  font-size: 1.05rem;
+  margin: 8px 0;
+}
+.lyrics-box p {
+  margin: 8px 0;
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.68);
+  transition: all .18s ease;
+}
