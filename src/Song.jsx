@@ -1,5 +1,17 @@
-
 import React, { useRef, useState, useEffect } from "react";
+import { 
+  FaPlay, 
+  FaPause, 
+  FaStepBackward, 
+  FaStepForward, 
+  FaRedo, 
+  FaMusic, 
+  FaImage,
+  FaVolumeUp,
+  FaVolumeMute,
+  FaExpand,
+  FaCompress
+} from "react-icons/fa";
 import "./Song.css";
 
 function formatTime(time) {
@@ -11,6 +23,8 @@ function formatTime(time) {
 
 export default function Song() {
   const audioRef = useRef(null);
+  const lyricsContainerRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const playlist = [
     {
@@ -18,7 +32,7 @@ export default function Song() {
       title: "Jo",
       src: "/Jo.mp3",
       lyrics: [
-         { time: 2, text: "Verse1" },
+        { time: 2, text: "Verse1" },
         { time: 22, text: "Darling can you make it bounce" },
         { time: 24, text: "I want to see it" },
         { time: 26, text: "Make you no dey do like" },
@@ -51,13 +65,10 @@ export default function Song() {
         { time: 113, text: "Fara bale ko mu jo jo" },
         { time: 118, text: "Baby dance and bounce it" },
         { time: 121, text: "Feel Alive Lady jo for me" },
-         { time: 124, text: "Baby Jo Jo Jo Jo Jo" },
+        { time: 124, text: "Baby Jo Jo Jo Jo Jo" },
         { time: 128, text: "Fara bale ko mu jo jo" },
         { time: 132, text: "Baby dance and bounce it" },
         { time: 136, text: "Feel Alive Lady jo for me" },
-              
-
-
       ],
     },
     {
@@ -65,24 +76,23 @@ export default function Song() {
       title: "Eledumare",
       src: "/Eledumare.mp3",
       lyrics: [
-                      { time: 0, text: "Verse 1" },
-          { time: 35, text: "Monday morning" },
-          { time: 37, text: "carry my cross, going to chase all this money" },
-          { time: 45, text: "You know I need it for my living" },
-          { time: 49.5, text: "jowo ma je toro je" },
-          { time: 53.5, text: "iwo lo so pe omo re koni se Lai jeun" },
-          { time: 58, text: "mo nsise but mi Ori je" },
-          { time: 63, text: "jowo ma je n wa ye asan oooo" },
-          { time: 67, text: "mi ofe koja Lori apata Lai Ni pa" },
-
-          { time: 71, text: "E Jo E Jo fun eledumare" },
-          { time: 76, text: "ohun ni ogo ye e fun Ni ope oooo" },
-          { time: 80, text: "I know you go do am at the right time" },
-          { time: 85, text: "no panicking cause you're my God" },
-          { time: 88.8, text: "E Jo E Jo fun eledumare" },
-          { time: 93.8, text: "ohun ni ogo ye e fun Ni ope oooo" },
-          { time: 97.5, text: "I know you go do am at the right time" },
-          { time: 102.5, text: "no panicking cause you're my God" },
+        { time: 0, text: "Verse 1" },
+        { time: 35, text: "Monday morning" },
+        { time: 37, text: "carry my cross, going to chase all this money" },
+        { time: 45, text: "You know I need it for my living" },
+        { time: 49.5, text: "jowo ma je toro je" },
+        { time: 53.5, text: "iwo lo so pe omo re koni se Lai jeun" },
+        { time: 58, text: "mo nsise but mi Ori je" },
+        { time: 63, text: "jowo ma je n wa ye asan oooo" },
+        { time: 67, text: "mi ofe koja Lori apata Lai Ni pa" },
+        { time: 71, text: "E Jo E Jo fun eledumare" },
+        { time: 76, text: "ohun ni ogo ye e fun Ni ope oooo" },
+        { time: 80, text: "I know you go do am at the right time" },
+        { time: 85, text: "no panicking cause you're my God" },
+        { time: 88.8, text: "E Jo E Jo fun eledumare" },
+        { time: 93.8, text: "ohun ni ogo ye e fun Ni ope oooo" },
+        { time: 97.5, text: "I know you go do am at the right time" },
+        { time: 102.5, text: "no panicking cause you're my God" },
       ],
     },
     {
@@ -128,8 +138,6 @@ export default function Song() {
         { time: 192, text: "You made me continue it" },
         { time: 195, text: "Told me there's a bigger picture" },
         { time: 199, text: "Without You i can't be here" },
-
-
       ],
     },
   ];
@@ -139,8 +147,10 @@ export default function Song() {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [repeat, setRepeat] = useState(false);
-  const [showLyrics, setShowLyrics] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(true);
   const [currentLyricIndex, setCurrentLyricIndex] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [showControls, setShowControls] = useState(false);
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -166,6 +176,21 @@ export default function Song() {
     setProgress(val);
   };
 
+  const handleVolumeChange = (e) => {
+    const val = Number(e.target.value);
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = val;
+    setVolume(val);
+  };
+
+  const toggleMute = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = audio.volume === 0 ? 1 : 0;
+    setVolume(audio.volume);
+  };
+
   const nextSong = () => {
     setCurrentSongIndex((i) => (i + 1) % playlist.length);
     setProgress(0);
@@ -180,6 +205,28 @@ export default function Song() {
 
   const toggleRepeat = () => setRepeat((r) => !r);
   const toggleLyrics = () => setShowLyrics((s) => !s);
+  const toggleFullscreen = () => setIsFullscreen((f) => !f);
+
+  // Scroll to active lyric
+  const scrollToActiveLyric = () => {
+    const container = lyricsContainerRef.current;
+    if (!container) return;
+
+    const activeLyric = container.querySelector('.active-lyric');
+    if (!activeLyric) return;
+
+    const containerHeight = container.clientHeight;
+    const activeLyricOffset = activeLyric.offsetTop;
+    const activeLyricHeight = activeLyric.clientHeight;
+
+    // Calculate scroll position to center the active lyric
+    const scrollTo = activeLyricOffset - (containerHeight / 2) + (activeLyricHeight / 2);
+    
+    container.scrollTo({
+      top: scrollTo,
+      behavior: 'smooth'
+    });
+  };
 
   // Audio events
   useEffect(() => {
@@ -192,21 +239,18 @@ export default function Song() {
       const lyrics = playlist[currentSongIndex].lyrics;
       if (!lyrics || lyrics.length === 0) return;
 
-      let currentIndex = lyrics.findIndex(
-        (line, idx) =>
-          audio.currentTime >= line.time &&
-          (idx === lyrics.length - 1 || audio.currentTime < lyrics[idx + 1].time)
-      );
-
-      if (currentIndex === -1) {
-        if (audio.currentTime >= lyrics[lyrics.length - 1].time) {
-          currentIndex = lyrics.length - 1;
-        } else {
-          currentIndex = 0;
+      // Find the current lyric index based on time
+      let currentIndex = 0;
+      for (let i = lyrics.length - 1; i >= 0; i--) {
+        if (audio.currentTime >= lyrics[i].time) {
+          currentIndex = i;
+          break;
         }
       }
 
-      setCurrentLyricIndex(currentIndex);
+      if (currentIndex !== currentLyricIndex) {
+        setCurrentLyricIndex(currentIndex);
+      }
     };
 
     const onLoaded = () => {
@@ -233,7 +277,7 @@ export default function Song() {
       audio.removeEventListener("loadedmetadata", onLoaded);
       audio.removeEventListener("ended", onEnded);
     };
-  }, [repeat, playlist, currentSongIndex]);
+  }, [repeat, playlist, currentSongIndex, currentLyricIndex]);
 
   // Song change
   useEffect(() => {
@@ -256,78 +300,141 @@ export default function Song() {
     setCurrentLyricIndex(0);
   }, [currentSongIndex]);
 
-  // Auto-scroll active lyric to center
+  // Scroll to active lyric when it changes
   useEffect(() => {
-    if (!showLyrics) return;
-    const active = document.querySelector(".active-lyric");
-    const box = document.querySelector(".lyrics-box");
-    if (active && box) {
-      const offset =
-        active.offsetTop - box.clientHeight / 2 + active.clientHeight / 2;
-      box.scrollTo({ top: offset, behavior: "smooth" });
+    if (showLyrics) {
+      // Small timeout to ensure DOM is updated
+      setTimeout(scrollToActiveLyric, 100);
     }
   }, [currentLyricIndex, showLyrics]);
 
-  return (
-    <div className="song-player">
-      <h2>🎵 {playlist[currentSongIndex].title}</h2>
+  // Hide controls after 3 seconds of inactivity
+  useEffect(() => {
+    if (!showControls) return;
 
+    const timer = setTimeout(() => {
+      setShowControls(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [showControls]);
+
+  return (
+    <div 
+      className={`song-player ${isFullscreen ? 'fullscreen' : ''}`}
+      onMouseMove={() => setShowControls(true)}
+      onTouchStart={() => setShowControls(true)}
+    >
       <audio ref={audioRef} src={playlist[currentSongIndex].src} />
 
-      {/* Artwork or Lyrics */}
-      {!showLyrics ? (
-        <div className="artwork">
-          <img src="/Artwork.png" alt="Album art" />
+      {/* Background with gradient overlay */}
+      <div className="background-overlay"></div>
+
+      {/* Top info bar */}
+      <div className={`top-bar ${showControls ? 'visible' : 'hidden'}`}>
+        <div className="song-info">
+          <h2>{playlist[currentSongIndex].title}</h2>
+          <span className="artist">by {playlist[currentSongIndex].artistName}</span>
         </div>
-      ) : (
-        <div className="lyrics-box">
-          {playlist[currentSongIndex].lyrics.map((line, idx) => (
-            <p
-              key={idx}
-              className={
-                idx === currentLyricIndex
-                  ? "active-lyric"
-                  : idx < currentLyricIndex
-                  ? "faded-lyric"
-                  : ""
-              }
+        <div className="top-controls">
+          <button onClick={toggleFullscreen} className="icon-btn">
+            {isFullscreen ? <FaCompress /> : <FaExpand />}
+          </button>
+        </div>
+      </div>
+
+      {/* Main content area */}
+      <div className="main-content">
+        {!showLyrics ? (
+          <div className="artwork-container">
+            <img src="/Artwork.png" alt="Album art" className="album-art" />
+          </div>
+        ) : (
+          <div className="lyrics-container" ref={lyricsContainerRef}>
+            <div className="lyrics-content">
+              {playlist[currentSongIndex].lyrics.map((line, idx) => (
+                <div
+                  key={idx}
+                  className={
+                    idx === currentLyricIndex
+                      ? "lyric-line active-lyric"
+                      : idx < currentLyricIndex
+                      ? "lyric-line past-lyric"
+                      : "lyric-line future-lyric"
+                  }
+                >
+                  {line.text}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom controls */}
+      <div className={`bottom-controls ${showControls ? 'visible' : 'hidden'}`}>
+        {/* Progress bar */}
+        <div className="progress-container">
+          <input
+            type="range"
+            min={0}
+            max={duration || 0}
+            step="0.01"
+            value={progress}
+            onChange={handleSeek}
+            className="progress-bar"
+          />
+          <div className="time-display">
+            <span>{formatTime(progress)}</span>
+            <span>-{formatTime(Math.max(duration - progress, 0))}</span>
+          </div>
+        </div>
+
+        {/* Main controls */}
+        <div className="controls-row">
+          <div className="left-controls">
+            <button onClick={toggleMute} className="icon-btn">
+              {volume === 0 ? <FaVolumeMute /> : <FaVolumeUp />}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step="0.01"
+              value={volume}
+              onChange={handleVolumeChange}
+              className="volume-bar"
+            />
+          </div>
+
+          <div className="center-controls">
+            <button onClick={prevSong} className="control-btn">
+              <FaStepBackward />
+            </button>
+            <button onClick={togglePlay} className="control-btn play-pause">
+              {isPlaying ? <FaPause /> : <FaPlay />}
+            </button>
+            <button onClick={nextSong} className="control-btn">
+              <FaStepForward />
+            </button>
+          </div>
+
+          <div className="right-controls">
+            <button
+              onClick={toggleRepeat}
+              className={`icon-btn ${repeat ? 'active' : ''}`}
             >
-              {line.text}
-            </p>
-          ))}
+              <FaRedo />
+            </button>
+            <button onClick={toggleLyrics} className="icon-btn">
+              {showLyrics ? <FaImage /> : <FaMusic />}
+            </button>
+          </div>
         </div>
-      )}
-
-      {/* Progress bar */}
-      <input
-        type="range"
-        min={0}
-        max={duration || 0}
-        step="0.01"
-        value={progress}
-        onChange={handleSeek}
-        className="progress-bar"
-      />
-
-      {/* Time display: elapsed and remaining */}
-      <div className="time">
-        <span>{formatTime(progress)}</span>
-        <span>-{formatTime(Math.max(duration - progress, 0))}</span>
       </div>
 
-      {/* Controls */}
-      <div className="controls">
-        <button onClick={prevSong}>⏮</button>
-        <button onClick={togglePlay}>{isPlaying ? "⏸" : "▶"}</button>
-        <button onClick={nextSong}>⏭</button>
-        <button
-          onClick={toggleRepeat}
-          style={{ color: repeat ? "cyan" : "white" }}
-        >
-          🔁
-        </button>
-        <button onClick={toggleLyrics}>{showLyrics ? "🎨" : "📜"}</button>
-      </div>
+      {/* Mobile tap area for play/pause */}
+      <div className="tap-area" onClick={togglePlay}></div>
     </div>
   );
 }
